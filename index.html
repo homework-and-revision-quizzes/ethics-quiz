@@ -64,6 +64,12 @@
   .review { border-left: 4px solid var(--bad); background: var(--bad-bg); padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
   .review .yours { color: var(--bad); }
   .review .right { color: var(--good); font-weight: 700; }
+  .review .note { display: block; color: var(--ink); font-size: .93rem; margin: 2px 0 6px; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--navy); background: var(--pick); border-radius: 999px; padding: 1px 10px; margin: 2px 0 4px; }
+  .mis { border-left: 4px solid var(--navy); background: #f7f9fd; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
+  .mis h3 { margin: 0 0 4px; font-size: 1rem; }
+  .mis .where { color: var(--muted); font-size: .88rem; margin: 0 0 4px; }
+  .mis p { margin: 0; }
   .allright { background: var(--good-bg); color: var(--good); padding: 12px; border-radius: 6px; font-weight: 700; }
   @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { border: none; } }
 </style>
@@ -72,6 +78,7 @@
 <main id="app"></main>
 
 <script src="questions.js"></script>
+<script src="feedback.js"></script>
 <script>
 // ---- Setup: flatten the sections into a numbered list of questions ----
 const LETTERS = ["A", "B", "C", "D"];
@@ -170,15 +177,45 @@ function showResults() {
     }
   });
 
+  const FB = typeof FEEDBACK !== "undefined" ? FEEDBACK : null;   // misconception feedback, if this quiz has it
+  const noteFor = (n, letter) => FB && FB.notes[n] && FB.notes[n][letter];
+
   const wrong = all.filter(q => !right(q));
   const review = wrong.length ? wrong.map(q => {
     const mine = state.answers[q.n];
+    const mineNote = mine && noteFor(q.n, mine);
+    const rightNote = noteFor(q.n, q.a);
+    const mis = mineNote && FB.misconceptions[mineNote.tag];
     return `<div class="review">
       <b>${q.n}. ${esc(q.q)}</b><br>
       <span class="yours">Your answer: ${mine ? `${mine} – ${esc(q.o[LETTERS.indexOf(mine)])}` : "not answered"}</span><br>
+      ${mis ? `<span class="tag">${esc(mis.name)}</span><br>` : ""}
+      ${mineNote ? `<span class="note">${esc(mineNote.note)}</span>` : ""}
       <span class="right">Correct: ${q.a} – ${esc(q.o[LETTERS.indexOf(q.a)])}</span>
+      ${rightNote ? `<span class="note">${esc(rightNote.note)}</span>` : ""}
     </div>`;
   }).join("") : `<div class="allright">Every answer correct. Outstanding.</div>`;
+
+  // Group wrong answers by the misconception they reveal, most frequent first
+  let misCard = "";
+  if (FB) {
+    const found = {};
+    wrong.forEach(q => {
+      const n = noteFor(q.n, state.answers[q.n]);
+      if (n && FB.misconceptions[n.tag]) (found[n.tag] = found[n.tag] || []).push(q.n);
+    });
+    const ids = Object.keys(found).sort((a, b) => found[b].length - found[a].length || a.slice(1) - b.slice(1));
+    misCard = `<div class="card">
+      <h2 style="margin-top:0;font-size:1.2rem">Misunderstandings to work on</h2>
+      ${ids.length ? `<p style="margin:0 0 12px;color:var(--muted)">Your wrong answers point to these ideas. The ones at the top came up most.</p>` +
+        ids.map(id => `<div class="mis">
+          <h3>${esc(FB.misconceptions[id].name)}</h3>
+          <p class="where">Showed up in question${found[id].length > 1 ? "s" : ""} ${found[id].join(", ")}</p>
+          <p>${esc(FB.misconceptions[id].text)}</p>
+        </div>`).join("")
+      : `<div class="allright">No common misunderstandings showed up in your answers.</div>`}
+    </div>`;
+  }
 
   app.innerHTML = `
     <h1>Your results</h1>
@@ -194,6 +231,7 @@ function showResults() {
         <tbody>${rows}</tbody>
       </table>
     </div>
+    ${misCard}
     <div class="card">
       <h2 style="margin-top:0;font-size:1.2rem">Questions to review (${wrong.length})</h2>
       ${review}
