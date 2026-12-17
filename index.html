@@ -3,247 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">  <!-- keeps this page out of Google and other search engines -->
-<title>Year 12 Ethics: knowledge check</title>
-<style>
-  :root {
-    --navy: #1f3864;
-    --ink: #1c1c1c;
-    --muted: #5b6270;
-    --line: #d7dbe2;
-    --bg: #f5f6f8;
-    --good: #1e7a46;
-    --good-bg: #e6f4ec;
-    --bad: #b3261e;
-    --bad-bg: #fbeaea;
-    --pick: #e8eef9;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.5 "Segoe UI", Calibri, Carlito, system-ui, sans-serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-  .term { font-weight: 700; letter-spacing: .02em; text-transform: uppercase; font-size: .85rem; color: var(--muted); margin: 0 0 6px; }
-  .section-head { background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; margin-bottom: 16px; }
-  .q { margin-bottom: 22px; }
-  .q-text { font-weight: 700; margin: 0 0 10px; }
-  .opt {
-    display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
-    background: #fff; border: 1.5px solid var(--line); border-radius: 8px;
-    padding: 10px 12px; margin-bottom: 8px; font: inherit; color: inherit; cursor: pointer;
-  }
-  .opt:hover { border-color: var(--navy); }
-  .opt .letter {
-    flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--navy);
-    display: grid; place-items: center; font-weight: 700; color: var(--navy);
-  }
-  .opt[aria-pressed="true"] { background: var(--pick); border-color: var(--navy); }
-  .opt[aria-pressed="true"] .letter { background: var(--navy); color: #fff; }
-  .bar-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--muted); font-size: .9rem; }
-  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--navy); transition: width .2s; }
-  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
-  button.btn {
-    font: inherit; font-weight: 700; border-radius: 8px; padding: 12px 20px; cursor: pointer;
-    border: 1.5px solid var(--navy); background: var(--navy); color: #fff;
-  }
-  button.btn.secondary { background: #fff; color: var(--navy); }
-  button.btn:disabled { opacity: .4; cursor: default; }
-  ul.rules { padding-left: 20px; margin: 0 0 16px; }
-  .score { font-size: 3rem; font-weight: 800; color: var(--navy); line-height: 1; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-  td.num, th.num { text-align: right; white-space: nowrap; }
-  tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
-  .mini { display: inline-block; width: 70px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; vertical-align: middle; margin-left: 8px; }
-  .mini > div { height: 100%; }
-  .review { border-left: 4px solid var(--bad); background: var(--bad-bg); padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
-  .review .yours { color: var(--bad); }
-  .review .right { color: var(--good); font-weight: 700; }
-  .review .note { display: block; color: var(--ink); font-size: .93rem; margin: 2px 0 6px; }
-  .tag { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--navy); background: var(--pick); border-radius: 999px; padding: 1px 10px; margin: 2px 0 4px; }
-  .mis { border-left: 4px solid var(--navy); background: #f7f9fd; padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
-  .mis h3 { margin: 0 0 4px; font-size: 1rem; }
-  .mis .where { color: var(--muted); font-size: .88rem; margin: 0 0 4px; }
-  .mis p { margin: 0; }
-  .allright { background: var(--good-bg); color: var(--good); padding: 12px; border-radius: 6px; font-weight: 700; }
-  @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { border: none; } }
-</style>
+<meta name="referrer" content="no-referrer">
+<title>Self-test</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
-<main id="app"></main>
-
-<script src="questions.js"></script>
-<script src="feedback.js"></script>
-<script>
-// ---- Setup: flatten the sections into a numbered list of questions ----
-const LETTERS = ["A", "B", "C", "D"];
-const all = [];
-QUIZ.sections.forEach((s, si) => s.questions.forEach(q => all.push({ ...q, n: all.length + 1, si })));
-
-const state = { page: 0, answers: {} };   // answers: { questionNumber: "A" }
-const app = document.getElementById("app");
-
-function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-
-// ---- Screen 1: start ----
-function showStart() {
-  app.innerHTML = `
-    <h1>${esc(QUIZ.title)}</h1>
-    <p class="sub">${esc(QUIZ.subtitle)}</p>
-    <div class="card">
-      <ul class="rules">
-        <li>There are ${all.length} questions. Each is worth 1 mark and has one correct answer.</li>
-        <li>Read every option before you choose. More than one may sound right; pick the best one.</li>
-        <li>You can go back and change answers until you press <b>Finish</b>.</li>
-        <li>Your answers are not saved or sent anywhere. This is just for you.</li>
-      </ul>
-      <button class="btn" id="go">Start</button>
-    </div>`;
-  document.getElementById("go").onclick = () => {
-    state.page = 0; state.answers = {};
-    showSection();
-  };
-}
-
-// ---- Screen 2: one section at a time ----
-function showSection() {
-  const s = QUIZ.sections[state.page];
-  const qs = all.filter(q => q.si === state.page);
-  const done = Object.keys(state.answers).length;
-  const last = state.page === QUIZ.sections.length - 1;
-
-  app.innerHTML = `
-    <div class="bar-wrap">
-      <div class="bar"><div style="width:${(done / all.length) * 100}%"></div></div>
-      <span>${done} / ${all.length} answered</span>
+<a class="skip" href="#app">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <p class="site-name" id="site-name">Self-test</p>
+    <div class="text-size" role="group" aria-labelledby="ts-label">
+      <span id="ts-label">Text size</span>
+      <button type="button" data-size="1" aria-pressed="true">Standard</button>
+      <button type="button" data-size="2" aria-pressed="false">Large</button>
+      <button type="button" data-size="3" aria-pressed="false">Larger</button>
     </div>
-    <p class="term">${esc(s.term)}</p>
-    <div class="section-head">${esc(s.name)}</div>
-    ${qs.map(q => `
-      <div class="q">
-        <p class="q-text">${q.n}. ${esc(q.q)}</p>
-        ${q.o.map((opt, i) => `
-          <button class="opt" data-n="${q.n}" data-l="${LETTERS[i]}" aria-pressed="${state.answers[q.n] === LETTERS[i]}">
-            <span class="letter">${LETTERS[i]}</span><span>${esc(opt)}</span>
-          </button>`).join("")}
-      </div>`).join("")}
-    <div class="nav">
-      <button class="btn secondary" id="back" ${state.page === 0 ? "disabled" : ""}>Back</button>
-      <span style="align-self:center;color:var(--muted)">Section ${state.page + 1} of ${QUIZ.sections.length}</span>
-      <button class="btn" id="next">${last ? "Finish" : "Next"}</button>
-    </div>`;
+  </div>
+</header>
 
-  app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    state.answers[b.dataset.n] = b.dataset.l;
-    app.querySelectorAll(`.opt[data-n="${b.dataset.n}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
-    const d = Object.keys(state.answers).length;
-    app.querySelector(".bar > div").style.width = (d / all.length) * 100 + "%";
-    app.querySelector(".bar-wrap span:last-child").textContent = `${d} / ${all.length} answered`;
-  });
-  document.getElementById("back").onclick = () => { state.page--; showSection(); scrollTo(0, 0); };
-  document.getElementById("next").onclick = () => {
-    if (!last) { state.page++; showSection(); scrollTo(0, 0); return; }
-    const missing = all.filter(q => !state.answers[q.n]).map(q => q.n);
-    if (missing.length && !confirm(`You have not answered question${missing.length > 1 ? "s" : ""} ${missing.join(", ")}.\n\nFinish anyway?`)) return;
-    showResults(); scrollTo(0, 0);
-  };
-}
+<main id="app" class="wrap" tabindex="-1">
+  <p>Loading the test.</p>
+  <noscript><p>This self-test needs JavaScript switched on.</p></noscript>
+</main>
 
-// ---- Screen 3: score, marks by topic, and what to review ----
-function showResults() {
-  const right = q => state.answers[q.n] === q.a;
-  const score = all.filter(right).length;
-  const pct = Math.round((score / all.length) * 100);
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Your answers are saved only on this device. Nothing is sent anywhere, and no name or email is asked for.</p>
+    <p><button type="button" class="link-button" id="clear-data">Clear my answers from this device</button></p>
+    <p id="clear-status" role="status"></p>
+  </div>
+</footer>
 
-  let rows = "", termTotals = {};
-  QUIZ.sections.forEach((s, si) => {
-    const qs = all.filter(q => q.si === si);
-    const got = qs.filter(right).length;
-    const share = got / qs.length;
-    const colour = share >= 0.75 ? "var(--good)" : share >= 0.5 ? "#c58a00" : "var(--bad)";
-    termTotals[s.term] = termTotals[s.term] || { got: 0, of: 0 };
-    termTotals[s.term].got += got; termTotals[s.term].of += qs.length;
-    rows += `<tr><td>${esc(s.name)}</td><td class="num">${qs[0].n}–${qs[qs.length - 1].n}</td>
-      <td class="num">${got} / ${qs.length}<span class="mini"><div style="width:${share * 100}%;background:${colour}"></div></span></td></tr>`;
-    const next = QUIZ.sections[si + 1];
-    if (!next || next.term !== s.term) {
-      const t = termTotals[s.term];
-      rows += `<tr class="total"><td>${esc(s.term.split(":")[0])} total</td><td></td><td class="num">${t.got} / ${t.of}</td></tr>`;
-    }
-  });
-
-  const FB = typeof FEEDBACK !== "undefined" ? FEEDBACK : null;   // misconception feedback, if this quiz has it
-  const noteFor = (n, letter) => FB && FB.notes[n] && FB.notes[n][letter];
-
-  const wrong = all.filter(q => !right(q));
-  const review = wrong.length ? wrong.map(q => {
-    const mine = state.answers[q.n];
-    const mineNote = mine && noteFor(q.n, mine);
-    const rightNote = noteFor(q.n, q.a);
-    const mis = mineNote && FB.misconceptions[mineNote.tag];
-    return `<div class="review">
-      <b>${q.n}. ${esc(q.q)}</b><br>
-      <span class="yours">Your answer: ${mine ? `${mine} – ${esc(q.o[LETTERS.indexOf(mine)])}` : "not answered"}</span><br>
-      ${mis ? `<span class="tag">${esc(mis.name)}</span><br>` : ""}
-      ${mineNote ? `<span class="note">${esc(mineNote.note)}</span>` : ""}
-      <span class="right">Correct: ${q.a} – ${esc(q.o[LETTERS.indexOf(q.a)])}</span>
-      ${rightNote ? `<span class="note">${esc(rightNote.note)}</span>` : ""}
-    </div>`;
-  }).join("") : `<div class="allright">Every answer correct. Outstanding.</div>`;
-
-  // Group wrong answers by the misconception they reveal, most frequent first
-  let misCard = "";
-  if (FB) {
-    const found = {};
-    wrong.forEach(q => {
-      const n = noteFor(q.n, state.answers[q.n]);
-      if (n && FB.misconceptions[n.tag]) (found[n.tag] = found[n.tag] || []).push(q.n);
-    });
-    const ids = Object.keys(found).sort((a, b) => found[b].length - found[a].length || a.slice(1) - b.slice(1));
-    misCard = `<div class="card">
-      <h2 style="margin-top:0;font-size:1.2rem">Misunderstandings to work on</h2>
-      ${ids.length ? `<p style="margin:0 0 12px;color:var(--muted)">Your wrong answers point to these ideas. The ones at the top came up most.</p>` +
-        ids.map(id => `<div class="mis">
-          <h3>${esc(FB.misconceptions[id].name)}</h3>
-          <p class="where">Showed up in question${found[id].length > 1 ? "s" : ""} ${found[id].join(", ")}</p>
-          <p>${esc(FB.misconceptions[id].text)}</p>
-        </div>`).join("")
-      : `<div class="allright">No common misunderstandings showed up in your answers.</div>`}
-    </div>`;
-  }
-
-  app.innerHTML = `
-    <h1>Your results</h1>
-    <p class="sub">${new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
-    <div class="card">
-      <div class="score">${score} / ${all.length}</div>
-      <p style="margin:6px 0 0;color:var(--muted)">${pct}%</p>
-    </div>
-    <div class="card">
-      <h2 style="margin-top:0;font-size:1.2rem">Marks by topic</h2>
-      <table>
-        <thead><tr><th>Topic</th><th class="num">Questions</th><th class="num">Marks</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-    ${misCard}
-    <div class="card">
-      <h2 style="margin-top:0;font-size:1.2rem">Questions to review (${wrong.length})</h2>
-      ${review}
-    </div>
-    <div class="nav no-print">
-      <button class="btn secondary" id="again">Start again</button>
-      <button class="btn" onclick="print()">Print or save as PDF</button>
-    </div>`;
-  document.getElementById("again").onclick = () => { if (confirm("Clear your answers and start again?")) showStart(); };
-}
-
-showStart();
-</script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
