@@ -1,0 +1,16 @@
+{
+  "tests": [
+    {
+      "id": "y12-ethics",
+      "file": "data/y12-ethics.json",
+      "title": "Year 12 Ethics",
+      "expect": {
+        "questions": 50,
+        "sections": 3,
+        "topics": 12,
+        "misconceptions": 15,
+        "followups": 0
+      }
+    }
+  ]
+}
